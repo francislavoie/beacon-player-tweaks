@@ -16,7 +16,7 @@ A userscript for [beacon.tv](https://beacon.tv) that:
 1. Install a userscript manager: [Violentmonkey](https://violentmonkey.github.io/) (recommended) or
    [Tampermonkey](https://www.tampermonkey.net/).
 2. Install the script from
-   [Greasy Fork](https://greasyfork.org/en/scripts?q=Beacon+Player+Tweaks) or directly from
+   [Greasy Fork](https://greasyfork.org/en/scripts/608210-beacon-player-tweaks) or directly from
    [GitHub](https://github.com/francislavoie/beacon-player-tweaks/raw/main/beacon-player-tweaks.user.js).
 
 ## Why subtitle settings weren't remembered
