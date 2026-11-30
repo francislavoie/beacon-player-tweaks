@@ -1,0 +1,8 @@
+Beacon Player Tweaks
+Copyright 2026 Francis Lavoie
+
+This product includes software adapted from FrankerFaceZ
+(https://github.com/FrankerFaceZ/FrankerFaceZ):
+  - the audio compressor logic and default settings (src/sites/shared/player.jsx)
+  - the "comp-on" / "comp-off" icons (fontello.config.json)
+Copyright 2016 Dan Salvato LLC, licensed under the Apache License, Version 2.0.
