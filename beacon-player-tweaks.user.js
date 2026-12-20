@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Beacon Player Tweaks
 // @namespace    https://github.com/francislavoie/beacon-player-tweaks
-// @version      1.1.0
+// @version      1.2.0
 // @description  Remembers your subtitle track and style on beacon.tv, and adds an audio compressor toggle (ported from FrankerFaceZ) to the player.
 // @author       Francis Lavoie
 // @license      Apache-2.0
@@ -395,8 +395,45 @@
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adoptExisting);
 	console.info('[beacon-tweaks] loaded', W.jwplayer ? '(jwplayer already present)' : '');
 
-	// Size the icon like JW's own control bar icons.
-	const css = '.bt-comp-button .jw-svg-icon{width:24px;height:24px}';
+	// ---- controls idle-hide -----------------------------------------------
+	// JW keeps the controls up indefinitely while the pointer is over the control bar,
+	// and only restarts its hide timer on a mouseout *to another element*. Leaving the
+	// window (relatedTarget null) or alt-tabbing away therefore leaves them stuck.
+	// After a short idle (or as soon as the pointer leaves the window), nudge JW with a
+	// mousemove over the video so it runs its normal hide timer.
+	const IDLE_MS = 1000;
+	let idleTimer = 0;
+	const nudgeControls = () => {
+		for (const api of players) {
+			const r = api.getContainer && api.getContainer();
+			if (!r || !r.isConnected || r.classList.contains('jw-flag-user-inactive')) continue;
+			if (!r.classList.contains('jw-state-playing') && !r.classList.contains('jw-state-buffering')) continue;
+			const target = r.querySelector('.jw-media') || r;
+			target.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, cancelable: true }));
+		}
+	};
+	const onActivity = () => {
+		clearTimeout(idleTimer);
+		idleTimer = setTimeout(nudgeControls, IDLE_MS);
+	};
+	for (const type of ['mousemove', 'pointerdown', 'keydown', 'wheel', 'touchstart'])
+		document.addEventListener(type, e => { if (e.isTrusted) onActivity(); }, { capture: true, passive: true });
+	document.addEventListener('mouseout', e => {
+		if (!e.relatedTarget) { clearTimeout(idleTimer); nudgeControls(); }
+	}, true);
+	W.addEventListener('blur', () => { clearTimeout(idleTimer); nudgeControls(); });
+
+	// Size the compressor icon like JW's own control bar icons.
+	// Subtitles: JW shrinks the captions area by 60px (to clear the control bar)
+	// whenever the player isn't "playing", including the brief "buffering" after a
+	// seek, even though the control bar stays hidden then. Its WebVTT renderer lays
+	// cues out in pixels, so a cue rendered during that instant stays 60px too high
+	// until the next re-render (~250ms): the "jump" on every seek. While the controls
+	// are idle, only shrink in the states where JW actually shows the control bar.
+	const css = '.bt-comp-button .jw-svg-icon{width:24px;height:24px}'
+		+ '.jwplayer.jw-flag-user-inactive:not(.jw-state-paused):not(.jw-state-idle):not(.jw-state-complete)'
+		+ ':not(.jw-state-error):not(.jw-flag-media-audio):not(.jw-flag-audio-player)'
+		+ ':not(.jw-flag-ads-vpaid-controls):not(.jw-flag-casting) .jw-captions{max-height:none}';
 	const addStyle = () => {
 		const s = document.createElement('style');
 		s.textContent = css;

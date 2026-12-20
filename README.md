@@ -10,6 +10,9 @@ A userscript for [beacon.tv](https://beacon.tv) that:
   [`DynamicsCompressorNode`](https://developer.mozilla.org/en-US/docs/Web/API/DynamicsCompressorNode).
   It's a port of [FrankerFaceZ](https://www.frankerfacez.com/)'s Twitch player compressor, with the same
   default settings and icon. Its on/off state is remembered.
+- **Keeps subtitles still while seeking.** They no longer jump up while the video buffers after a seek.
+- **Hides the controls when you stop moving the mouse,** even if the pointer left the window while it
+  was over the control bar (where the player would otherwise keep them up forever).
 
 ## Install
 
